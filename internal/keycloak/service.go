@@ -57,34 +57,10 @@ func (g *GocloakWrapper) CreateClient(ctx context.Context, req controller.Create
 		return nil, fmt.Errorf("get new keycloak client: %w", err)
 	}
 
-	clientAudience := gocloak.ProtocolMapperRepresentation{
-		Name:           ptr.To(""),
-		Protocol:       ptr.To("openid-connect"),
-		ProtocolMapper: ptr.To("oidc-audience-mapper"),
-		Config: &map[string]string{
-			"id.token.claim":           "true",
-			"access.token.claim":       "true",
-			"included.custom.audience": *client.ClientID,
-		},
-	}
-
-	if _, err = g.createClientProtocolMapper(ctx, internalId, clientAudience); err != nil {
-		return nil, fmt.Errorf("create audience mapper: %w", err)
-	}
-
 	return &controller.Client{
 		ClientID:     *client.ClientID,
 		ClientSecret: *client.Secret,
 	}, nil
-}
-
-func (g *GocloakWrapper) createClientProtocolMapper(ctx context.Context, clientInternalId string, mapper gocloak.ProtocolMapperRepresentation) (string, error) {
-	token, err := g.TokenSource.Token()
-	if err != nil {
-		return "", fmt.Errorf("get token: %w", err)
-	}
-
-	return g.GoCloak.CreateClientProtocolMapper(ctx, token.AccessToken, g.Realm, clientInternalId, mapper)
 }
 
 func (g *GocloakWrapper) getClientByInternalId(ctx context.Context, internalId string) (*gocloak.Client, error) {
